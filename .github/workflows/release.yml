@@ -20,7 +20,7 @@ jobs:
       - name: Checkout Atlas API
         uses: actions/checkout@v4
         with:
-          repository: Gu-ZT/aleeve-atlas
+          repository: Anvil-Dev/aleeve-atlas
           ref: dev/26.4
           path: .temp/aleeve-atlas
 
@@ -50,14 +50,14 @@ jobs:
       - name: Get Version
         id: version
         run: |
-          MESSAGE=$(ls build/libs/* | grep sources.jar -v | grep shadow.jar -v | grep slim.jar -v | awk -F 'bonded-peaks-26.4-|.jar' '{print $2}')
+          MESSAGE=$(ls build/libs/* | grep sources.jar -v | grep shadow.jar -v | grep slim.jar -v | awk -F 'bonded-peaks-26.4.1-|.jar' '{print $2}')
           echo "version=$MESSAGE" >> $GITHUB_OUTPUT
 
       - name: capture build artifacts
         uses: actions/upload-artifact@v4.3.3
         with:
           name: "${{ steps.properties.outputs.mod_name }} ${{ steps.version.outputs.version }}"
-          path: build/libs/bonded-peaks-26.4-${{ steps.version.outputs.version }}.jar
+          path: build/libs/bonded-peaks-26.4.1-${{ steps.version.outputs.version }}.jar
 
       - name: Publish to maven
         if: ${{ steps.properties.outputs.publish == 'true' }}
@@ -72,7 +72,7 @@ jobs:
         uses: softprops/action-gh-release@v0.1.15
         with:
           files: |
-            build/libs/bonded-peaks-26.4-${{ steps.version.outputs.version }}.jar
+            build/libs/bonded-peaks-26.4.1-${{ steps.version.outputs.version }}.jar
 
       - name: publish neoforge mc mod
         uses: Kir-Antipov/mc-publish@v3.3
@@ -81,7 +81,7 @@ jobs:
         with:
           name: "${{ steps.properties.outputs.mod_name }} For NeoForge v${{ steps.version.outputs.version }}"
           version: ${{ steps.version.outputs.version }}
-          game-versions: 26.4
+          game-versions: 26.4.1
           version-type: ${{ env.VERSION_TYPE }}
           java: ${{ steps.properties.outputs.java_version }}
           environment: "client | server"
@@ -96,5 +96,5 @@ jobs:
           curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
 
           files: |
-            build/libs/bonded-peaks-26.4-${{ steps.version.outputs.version }}.jar
-            build/libs/bonded-peaks-26.4-${{ steps.version.outputs.version }}-sources.jar
+            build/libs/bonded-peaks-26.4.1-${{ steps.version.outputs.version }}.jar
+            build/libs/bonded-peaks-26.4.1-${{ steps.version.outputs.version }}-sources.jar

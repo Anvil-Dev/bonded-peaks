@@ -6,7 +6,7 @@ import net.neoforged.neoforge.common.data.LanguageProvider;
 
 public class BondedPeaksLangProvider extends LanguageProvider {
     public BondedPeaksLangProvider(PackOutput output) {
-        super(output, BondedPeaks.MOD_ID, "en_us");
+        super(output.withModId(BondedPeaks.MOD_ID), "en_us");
     }
 
     @Override

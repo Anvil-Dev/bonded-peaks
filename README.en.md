@@ -10,7 +10,7 @@ English | [简体中文](README.md)
 
 </div>
 
-**Bonded Peaks** (山河同契) is a lightweight team/party mod for **NeoForge 26.4 / Minecraft 26.4**. Create teams, invite friends to join, talk over a team-only chat channel, and let the team owner manage members. All data is persisted with the world save and survives server restarts.
+**Bonded Peaks** (山河同契) is a lightweight team/party mod for **NeoForge 26.4.1 / Minecraft 26.4.1**. Create teams, invite friends to join, talk over a team-only chat channel, and let the team owner manage members. All data is persisted with the world save and survives server restarts.
 
 Current version: `0.0.1` (early development)
 
@@ -27,14 +27,14 @@ Current version: `0.0.1` (early development)
 
 | Item | Requirement |
 |---|---|
-| Minecraft | 26.4 (declared range `[26.4, 26.5)`) |
-| NeoForge | 26.4.0.17-beta or newer; built with 26.4.0.21-beta (declared range `[26.4.0.17-beta,)`) |
+| Minecraft | 26.4.1 (declared range `[26.4, 26.5)`) |
+| NeoForge | 26.4.1.3-beta or newer; built with 26.4.1.3-beta (declared range `[26.4.1.3-beta,)`) |
 | Java | JDK 25 required to build |
 | Dependencies | AnvilLib (network, config, rendering, integration modules), bundled via JarJar — no separate install |
 
 ## Installation
 
-1. Download `bonded-peaks-26.4-<version>.jar` (the main jar only; dependencies are bundled)
+1. Download `bonded-peaks-26.4.1-<version>.jar` (the main jar only; dependencies are bundled)
 2. Place it into the client's `.minecraft/mods/` folder, or the server's `mods/` folder
 3. Launch the game and type `/bondedpeaks` in chat to see the help
 
@@ -149,8 +149,8 @@ cd bonded-peaks
 
 Artifacts land in `build/libs/`:
 
-- `bonded-peaks-26.4-<version>.jar` — main jar
-- `bonded-peaks-26.4-<version>-sources.jar` — sources jar
+- `bonded-peaks-26.4.1-<version>.jar` — main jar
+- `bonded-peaks-26.4.1-<version>-sources.jar` — sources jar
 
 Common dev commands:
 
