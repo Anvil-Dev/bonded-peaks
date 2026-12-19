@@ -16,7 +16,7 @@ rootProject.name = 'bonded-peaks'
 if (providers.gradleProperty('aleeveAtlasDir').isPresent()) {
     includeBuild(providers.gradleProperty('aleeveAtlasDir').get()) {
         dependencySubstitution {
-            substitute module('dev.dubhe.map:aleeve_atlas-neoforge-26.4') using project(':')
+            substitute module('dev.dubhe.map:aleeve_atlas-neoforge-26.4.1') using project(':')
         }
     }
 }

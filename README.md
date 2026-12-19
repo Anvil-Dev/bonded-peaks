@@ -10,7 +10,7 @@
 
 </div>
 
-**山河同契**（Bonded Peaks）是一个基于 **NeoForge 26.4 / Minecraft 26.4** 的轻量队伍模组。玩家可以创建队伍、邀请好友入队、使用队伍专属聊天，并由队长统一管理成员。所有数据随世界存档持久化保存，服务器重启不丢失。
+**山河同契**（Bonded Peaks）是一个基于 **NeoForge 26.4.1 / Minecraft 26.4.1** 的轻量队伍模组。玩家可以创建队伍、邀请好友入队、使用队伍专属聊天，并由队长统一管理成员。所有数据随世界存档持久化保存，服务器重启不丢失。
 
 当前版本：`0.0.1`（早期开发版）
 
@@ -29,14 +29,14 @@
 
 | 项目 | 要求 |
 |---|---|
-| Minecraft | 26.4（声明兼容范围 `[26.4, 26.5)`） |
-| NeoForge | 最低 26.4.0.17-beta，构建使用 26.4.0.21-beta（声明兼容范围 `[26.4.0.17-beta,)`） |
+| Minecraft | 26.4.1（声明兼容范围 `[26.4, 26.5)`） |
+| NeoForge | 最低 26.4.1.3-beta，构建使用 26.4.1.3-beta（声明兼容范围 `[26.4.1.3-beta,)`） |
 | Java | 构建需要 JDK 25 |
 | 前置依赖 | AnvilLib（network、config、rendering、integration 模块），已通过 JarJar 内嵌，无需单独安装 |
 
 ## 安装方法
 
-1. 下载 `bonded-peaks-26.4-<版本>.jar`（主 jar 即可，依赖已内嵌）
+1. 下载 `bonded-peaks-26.4.1-<版本>.jar`（主 jar 即可，依赖已内嵌）
 2. 放入客户端的 `.minecraft/mods/` 目录，或服务器的 `mods/` 目录
 3. 启动游戏，在聊天框输入 `/bondedpeaks` 查看帮助
 
@@ -151,8 +151,8 @@ cd bonded-peaks
 
 构建产物位于 `build/libs/`：
 
-- `bonded-peaks-26.4-<版本>.jar` — 主 jar
-- `bonded-peaks-26.4-<版本>-sources.jar` — 源码 jar
+- `bonded-peaks-26.4.1-<版本>.jar` — 主 jar
+- `bonded-peaks-26.4.1-<版本>-sources.jar` — 源码 jar
 
 开发常用命令：
 

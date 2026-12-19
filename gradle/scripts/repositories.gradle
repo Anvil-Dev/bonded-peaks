@@ -7,7 +7,7 @@ repositories {
     maven {
         url = 'https://server.cjsah.net:1002/maven/releases/'
         content {
-            includeModule('dev.dubhe.map', 'aleeve_atlas-neoforge-26.4')
+            includeModule('dev.dubhe.map', 'aleeve_atlas-neoforge-26.4.1')
         }
     }
     mavenCentral()
