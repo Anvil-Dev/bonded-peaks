@@ -17,7 +17,8 @@ public final class ClaimProtectionEvaluator {
     public enum ProtectionAction {
         BLOCK_EDIT,
         BLOCK_INTERACT,
-        ENTITY_INTERACT
+        ENTITY_INTERACT,
+        ENTITY_ATTACK
     }
 
     private ClaimProtectionEvaluator() {
@@ -42,7 +43,7 @@ public final class ClaimProtectionEvaluator {
         boolean categoryEnabled = switch (action) {
             case BLOCK_EDIT -> cfg.protectBlockEdit;
             case BLOCK_INTERACT -> cfg.protectBlockInteract;
-            case ENTITY_INTERACT -> cfg.protectEntityInteract;
+            case ENTITY_INTERACT, ENTITY_ATTACK -> cfg.protectEntityInteract;
         };
         if (!categoryEnabled) {
             return true;
@@ -55,17 +56,27 @@ public final class ClaimProtectionEvaluator {
             return true;
         }
         TeamClaimSettings settings = claims.getSettings(claim.teamKey());
-        if (isFakePlayer) {
-            return settings.isAllowFakePlayers();
-        }
-        if (team.hasMember(actorId)) {
-            return true;
-        }
         AccessMode mode = switch (action) {
             case BLOCK_EDIT -> settings.getBlockEditMode();
             case BLOCK_INTERACT -> settings.getBlockInteractMode();
             case ENTITY_INTERACT -> settings.getEntityInteractMode();
+            case ENTITY_ATTACK -> settings.getEntityAttackMode();
         };
+        if (isFakePlayer) {
+            if (settings.isAllowFakePlayers()) {
+                return true;
+            }
+            if (!settings.isAllowFakePlayersById()) {
+                return false;
+            }
+            if (team.hasMember(actorId)) {
+                return true;
+            }
+            return mode != AccessMode.TEAM && settings.isTrusted(actorId);
+        }
+        if (team.hasMember(actorId)) {
+            return true;
+        }
         return switch (mode) {
             case PUBLIC -> true;
             case TRUSTED -> settings.isTrusted(actorId);

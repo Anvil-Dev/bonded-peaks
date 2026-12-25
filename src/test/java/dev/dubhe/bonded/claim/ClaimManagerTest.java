@@ -243,6 +243,8 @@ class ClaimManagerTest {
 
         this.claims.trustPlayer(this.alphaOwner.id(), this.outsider.id());
         this.claims.updateSetting(this.alphaOwner.id(), "block_edit", "team");
+        this.claims.updateSetting(this.alphaOwner.id(), "entity_attack", "public");
+        this.claims.updateSetting(this.alphaOwner.id(), "fake_players_by_id", "false");
         this.claims.updateSetting(this.alphaOwner.id(), "pvp", "false");
         this.claims.setExtraClaims("alpha", 7);
         this.claims.setExtraForceLoads("alpha", 3);
@@ -283,6 +285,8 @@ class ClaimManagerTest {
         assertNull(this.claims.getClaim(ChunkDimPos.of(Level.OVERWORLD, 99, 99)));
         TeamClaimSettings settings = this.claims.getSettings("alpha");
         assertEquals(AccessMode.TEAM, settings.getBlockEditMode());
+        assertEquals(AccessMode.PUBLIC, settings.getEntityAttackMode());
+        assertFalse(settings.isAllowFakePlayersById());
         assertFalse(settings.isAllowPvp());
         assertTrue(settings.isTrusted(this.outsider.id()));
         assertEquals(7, settings.getExtraClaimChunks());
