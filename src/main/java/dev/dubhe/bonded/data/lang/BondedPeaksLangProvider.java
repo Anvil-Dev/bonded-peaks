@@ -66,6 +66,7 @@ public class BondedPeaksLangProvider extends LanguageProvider {
         this.add("key.category.bonded_peaks.team", "Bonded Peaks");
         this.add("key.bonded_peaks.open", "Open team");
         this.add("screen.bonded_peaks.title", "Bonded Peaks");
+        this.add("screen.bonded_peaks.inventory_button", "Open team");
         this.add("screen.bonded_peaks.tagline", "Together, beyond the peaks");
         this.add("screen.bonded_peaks.team_name", "%s");
         this.add("screen.bonded_peaks.member_name", "%s");
