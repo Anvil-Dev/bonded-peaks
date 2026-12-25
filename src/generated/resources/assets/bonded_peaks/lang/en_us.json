@@ -63,6 +63,7 @@
   "screen.bonded_peaks.done": "Action completed",
   "screen.bonded_peaks.expires": "Expires in %s seconds",
   "screen.bonded_peaks.invalid_action": "This action could not be processed. Check the player or team name.",
+  "screen.bonded_peaks.inventory_button": "Open team",
   "screen.bonded_peaks.invitations": "Invitations",
   "screen.bonded_peaks.invite": "Invite player",
   "screen.bonded_peaks.invite_description": "Select an online player or enter a known player's name.",

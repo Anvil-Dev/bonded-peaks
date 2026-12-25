@@ -85,7 +85,7 @@ public final class TeamClient {
         }
     }
 
-    private static void open() {
+    static void open() {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player != null) {
             minecraft.gui.setScreen(new TeamScreen());

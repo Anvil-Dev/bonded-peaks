@@ -4,6 +4,7 @@ import dev.anvilcraft.lib.v2.integration.IntegrationManager;
 import dev.dubhe.bonded.command.BondedPeaksCommands;
 import dev.dubhe.bonded.network.TeamRosterSync;
 import dev.dubhe.bonded.team.TeamManager;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -21,6 +22,10 @@ import java.util.Objects;
 @SuppressWarnings("resource")
 public class BondedPeaks {
     public static final String MOD_ID = "bonded_peaks";
+
+    public static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(MOD_ID, path);
+    }
 
     public BondedPeaks(IEventBus modEventBus, ModContainer modContainer) {
         Objects.requireNonNull(modEventBus, "modEventBus");

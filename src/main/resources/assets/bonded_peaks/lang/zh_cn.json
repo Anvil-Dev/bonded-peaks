@@ -48,6 +48,7 @@
   "key.category.bonded_peaks.team": "山河同契",
   "key.bonded_peaks.open": "打开队伍界面",
   "screen.bonded_peaks.title": "山河同契",
+  "screen.bonded_peaks.inventory_button": "打开队伍界面",
   "screen.bonded_peaks.tagline": "结伴同行，共赴山河",
   "screen.bonded_peaks.team_name": "%s",
   "screen.bonded_peaks.member_name": "%s",
