@@ -12,7 +12,7 @@ public final class TeamRosterSync {
 
     private static TeamRoster snapshot(MinecraftServer server) {
         return new TeamRoster(TeamManager.get(server).listTeams().stream()
-            .map(team -> new TeamRoster.Entry(team.getName(), team.getMembers())).toList());
+            .map(team -> new TeamRoster.Entry(team.getName(), team.getMembers(), team.getColor())).toList());
     }
 
     public static void sendTo(ServerPlayer player) {
