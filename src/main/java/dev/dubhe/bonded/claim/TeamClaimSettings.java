@@ -11,9 +11,11 @@ public final class TeamClaimSettings {
     private AccessMode blockEditMode = AccessMode.TRUSTED;
     private AccessMode blockInteractMode = AccessMode.TRUSTED;
     private AccessMode entityInteractMode = AccessMode.TRUSTED;
+    private AccessMode entityAttackMode = AccessMode.TRUSTED;
     private boolean allowExplosions = false;
     private boolean allowMobGriefing = false;
     private boolean allowFakePlayers = false;
+    private boolean allowFakePlayersById = true;
     private boolean allowPvp = true;
     private final Set<UUID> trustedPlayers = new LinkedHashSet<>();
     private int extraClaimChunks = 0;
@@ -43,6 +45,14 @@ public final class TeamClaimSettings {
         this.entityInteractMode = Objects.requireNonNull(entityInteractMode, "entityInteractMode");
     }
 
+    public AccessMode getEntityAttackMode() {
+        return this.entityAttackMode;
+    }
+
+    public void setEntityAttackMode(AccessMode entityAttackMode) {
+        this.entityAttackMode = Objects.requireNonNull(entityAttackMode, "entityAttackMode");
+    }
+
     public boolean isAllowExplosions() {
         return this.allowExplosions;
     }
@@ -65,6 +75,14 @@ public final class TeamClaimSettings {
 
     public void setAllowFakePlayers(boolean allowFakePlayers) {
         this.allowFakePlayers = allowFakePlayers;
+    }
+
+    public boolean isAllowFakePlayersById() {
+        return this.allowFakePlayersById;
+    }
+
+    public void setAllowFakePlayersById(boolean allowFakePlayersById) {
+        this.allowFakePlayersById = allowFakePlayersById;
     }
 
     public boolean isAllowPvp() {
@@ -112,9 +130,11 @@ public final class TeamClaimSettings {
         copy.blockEditMode = this.blockEditMode;
         copy.blockInteractMode = this.blockInteractMode;
         copy.entityInteractMode = this.entityInteractMode;
+        copy.entityAttackMode = this.entityAttackMode;
         copy.allowExplosions = this.allowExplosions;
         copy.allowMobGriefing = this.allowMobGriefing;
         copy.allowFakePlayers = this.allowFakePlayers;
+        copy.allowFakePlayersById = this.allowFakePlayersById;
         copy.allowPvp = this.allowPvp;
         copy.trustedPlayers.addAll(this.trustedPlayers);
         copy.extraClaimChunks = this.extraClaimChunks;

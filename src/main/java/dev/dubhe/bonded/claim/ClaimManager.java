@@ -577,9 +577,11 @@ public final class ClaimManager implements TeamManager.TeamLifecycleListener {
             case "block_edit" -> settings.setBlockEditMode(parseAccessMode(normalizedKey, value));
             case "block_interact" -> settings.setBlockInteractMode(parseAccessMode(normalizedKey, value));
             case "entity_interact" -> settings.setEntityInteractMode(parseAccessMode(normalizedKey, value));
+            case "entity_attack" -> settings.setEntityAttackMode(parseAccessMode(normalizedKey, value));
             case "explosions" -> settings.setAllowExplosions(parseBoolean(normalizedKey, value));
             case "mob_griefing" -> settings.setAllowMobGriefing(parseBoolean(normalizedKey, value));
             case "fake_players" -> settings.setAllowFakePlayers(parseBoolean(normalizedKey, value));
+            case "fake_players_by_id" -> settings.setAllowFakePlayersById(parseBoolean(normalizedKey, value));
             case "pvp" -> settings.setAllowPvp(parseBoolean(normalizedKey, value));
             default -> throw new TeamManager.TeamException("commands.bonded_peaks.claim.setting.invalid_key", settingKey);
         }
@@ -853,9 +855,11 @@ public final class ClaimManager implements TeamManager.TeamLifecycleListener {
         stored.blockEditMode = settings.getBlockEditMode().name();
         stored.blockInteractMode = settings.getBlockInteractMode().name();
         stored.entityInteractMode = settings.getEntityInteractMode().name();
+        stored.entityAttackMode = settings.getEntityAttackMode().name();
         stored.allowExplosions = settings.isAllowExplosions();
         stored.allowMobGriefing = settings.isAllowMobGriefing();
         stored.allowFakePlayers = settings.isAllowFakePlayers();
+        stored.allowFakePlayersById = settings.isAllowFakePlayersById();
         stored.allowPvp = settings.isAllowPvp();
         for (UUID trusted : settings.getTrustedPlayers()) {
             stored.trustedPlayers.add(trusted.toString());
@@ -870,6 +874,7 @@ public final class ClaimManager implements TeamManager.TeamLifecycleListener {
         AccessMode.parse(stored.blockEditMode).ifPresent(settings::setBlockEditMode);
         AccessMode.parse(stored.blockInteractMode).ifPresent(settings::setBlockInteractMode);
         AccessMode.parse(stored.entityInteractMode).ifPresent(settings::setEntityInteractMode);
+        AccessMode.parse(stored.entityAttackMode).ifPresent(settings::setEntityAttackMode);
         if (stored.allowExplosions != null) {
             settings.setAllowExplosions(stored.allowExplosions);
         }
@@ -878,6 +883,9 @@ public final class ClaimManager implements TeamManager.TeamLifecycleListener {
         }
         if (stored.allowFakePlayers != null) {
             settings.setAllowFakePlayers(stored.allowFakePlayers);
+        }
+        if (stored.allowFakePlayersById != null) {
+            settings.setAllowFakePlayersById(stored.allowFakePlayersById);
         }
         if (stored.allowPvp != null) {
             settings.setAllowPvp(stored.allowPvp);
@@ -925,9 +933,11 @@ public final class ClaimManager implements TeamManager.TeamLifecycleListener {
         private @Nullable String blockEditMode;
         private @Nullable String blockInteractMode;
         private @Nullable String entityInteractMode;
+        private @Nullable String entityAttackMode;
         private @Nullable Boolean allowExplosions;
         private @Nullable Boolean allowMobGriefing;
         private @Nullable Boolean allowFakePlayers;
+        private @Nullable Boolean allowFakePlayersById;
         private @Nullable Boolean allowPvp;
         private @Nullable List<String> trustedPlayers = new ArrayList<>();
         private int extraClaimChunks;

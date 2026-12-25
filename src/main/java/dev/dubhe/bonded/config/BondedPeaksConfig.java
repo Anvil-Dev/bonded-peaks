@@ -7,6 +7,7 @@ import dev.anvilcraft.lib.v2.config.Config;
 import dev.anvilcraft.lib.v2.config.ConfigScreenStyle;
 import net.neoforged.fml.config.ModConfig;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /** Synced server configuration for Bonded Peaks claiming, protection, and force-loading. */
@@ -64,7 +65,7 @@ public class BondedPeaksConfig {
         public int spawnProtectionRadiusChunks = 0;
 
         @Comment("Dimension IDs where chunk claiming is disabled (for example, minecraft:the_end).")
-        public List<String> claimDimensionBlacklist = List.of();
+        public List<String> claimDimensionBlacklist = new ArrayList<>();
 
         @Comment("Protect block breaking, placing, trampling, and cross-border pistons inside claimed chunks.")
         public boolean protectBlockEdit = true;

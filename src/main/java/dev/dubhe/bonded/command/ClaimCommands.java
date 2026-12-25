@@ -85,7 +85,7 @@ final class ClaimCommands {
         LiteralArgumentBuilder<CommandSourceStack> node = Commands.literal("setting")
             .executes(ClaimCommands::showSettings);
 
-        for (String key : List.of("block_edit", "block_interact", "entity_interact")) {
+        for (String key : List.of("block_edit", "block_interact", "entity_interact", "entity_attack")) {
             LiteralArgumentBuilder<CommandSourceStack> keyNode = Commands.literal(key);
             for (String value : List.of("team", "trusted", "public")) {
                 keyNode.then(Commands.literal(value)
@@ -94,7 +94,7 @@ final class ClaimCommands {
             node.then(keyNode);
         }
 
-        for (String key : List.of("explosions", "mob_griefing", "fake_players", "pvp")) {
+        for (String key : List.of("explosions", "mob_griefing", "fake_players", "fake_players_by_id", "pvp")) {
             LiteralArgumentBuilder<CommandSourceStack> keyNode = Commands.literal(key);
             for (String value : List.of("true", "false")) {
                 keyNode.then(Commands.literal(value)
@@ -448,12 +448,14 @@ final class ClaimCommands {
         }
         TeamClaimSettings settings = ClaimManager.get(server).getSettings(TeamManager.normalizeKey(team.getName()));
         sendSuccess(context.getSource(), Component.translatable("commands.bonded_peaks.claim.setting.header", team.getName()));
-        sendSettingLine(context.getSource(), "block_edit", settings.getBlockEditMode().name().toLowerCase(Locale.ROOT));
-        sendSettingLine(context.getSource(), "block_interact", settings.getBlockInteractMode().name().toLowerCase(Locale.ROOT));
-        sendSettingLine(context.getSource(), "entity_interact", settings.getEntityInteractMode().name().toLowerCase(Locale.ROOT));
+        sendSettingLine(context.getSource(), "block_edit", settings.getBlockEditMode().key());
+        sendSettingLine(context.getSource(), "block_interact", settings.getBlockInteractMode().key());
+        sendSettingLine(context.getSource(), "entity_interact", settings.getEntityInteractMode().key());
+        sendSettingLine(context.getSource(), "entity_attack", settings.getEntityAttackMode().key());
         sendSettingLine(context.getSource(), "explosions", Boolean.toString(settings.isAllowExplosions()));
         sendSettingLine(context.getSource(), "mob_griefing", Boolean.toString(settings.isAllowMobGriefing()));
         sendSettingLine(context.getSource(), "fake_players", Boolean.toString(settings.isAllowFakePlayers()));
+        sendSettingLine(context.getSource(), "fake_players_by_id", Boolean.toString(settings.isAllowFakePlayersById()));
         sendSettingLine(context.getSource(), "pvp", Boolean.toString(settings.isAllowPvp()));
         return 1;
     }

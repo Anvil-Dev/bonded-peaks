@@ -140,4 +140,49 @@ class ClaimPermissionTest {
         assertFalse(ClaimProtectionEvaluator.canPistonMove(this.claims, Level.OVERWORLD, wildChunk, List.of(alphaChunk)));
         assertFalse(ClaimProtectionEvaluator.canPistonMove(this.claims, Level.OVERWORLD, alphaChunk, List.of(betaChunk)));
     }
+
+    @Test
+    void separatesEntityAttackFromEntityInteractAndEnforcesFakePlayersById() throws TeamManager.TeamException {
+        long now = 3_000L;
+        this.teams.createTeam(this.owner, "Alpha", now);
+        this.teams.invite(this.owner, this.member, now);
+        this.teams.acceptInvite(this.member, this.owner.id(), now + 1);
+        this.claims.trustPlayer(this.owner.id(), this.trusted.id());
+        ChunkPos pos = new ChunkPos(4, 4);
+        this.claims.claimChunks(this.owner.id(), Level.OVERWORLD, List.of(pos), null, null, now);
+        ClaimedChunk claim = this.claims.getClaim(new ChunkDimPos(Level.OVERWORLD, pos));
+
+        // Public entity interaction does not grant entity attack to strangers.
+        this.claims.updateSetting(this.owner.id(), "entity_interact", "public");
+        this.claims.updateSetting(this.owner.id(), "entity_attack", "trusted");
+        assertTrue(ClaimProtectionEvaluator.canAct(this.claims, this.teams, claim, this.stranger.id(), false, false,
+            ClaimProtectionEvaluator.ProtectionAction.ENTITY_INTERACT));
+        assertFalse(ClaimProtectionEvaluator.canAct(this.claims, this.teams, claim, this.stranger.id(), false, false,
+            ClaimProtectionEvaluator.ProtectionAction.ENTITY_ATTACK));
+        assertTrue(ClaimProtectionEvaluator.canAct(this.claims, this.teams, claim, this.trusted.id(), false, false,
+            ClaimProtectionEvaluator.ProtectionAction.ENTITY_ATTACK));
+
+        // Fake players by ID is enabled by default: team members and trusted players (when mode != TEAM) are allowed.
+        assertTrue(ClaimProtectionEvaluator.canAct(this.claims, this.teams, claim, this.member.id(), true, false,
+            ClaimProtectionEvaluator.ProtectionAction.BLOCK_EDIT));
+        assertTrue(ClaimProtectionEvaluator.canAct(this.claims, this.teams, claim, this.trusted.id(), true, false,
+            ClaimProtectionEvaluator.ProtectionAction.BLOCK_EDIT));
+        assertFalse(ClaimProtectionEvaluator.canAct(this.claims, this.teams, claim, this.stranger.id(), true, false,
+            ClaimProtectionEvaluator.ProtectionAction.ENTITY_INTERACT));
+
+        // When mode is TEAM, trusted fake players are blocked even with fake_players_by_id enabled.
+        this.claims.updateSetting(this.owner.id(), "block_edit", "team");
+        assertFalse(ClaimProtectionEvaluator.canAct(this.claims, this.teams, claim, this.trusted.id(), true, false,
+            ClaimProtectionEvaluator.ProtectionAction.BLOCK_EDIT));
+        assertTrue(ClaimProtectionEvaluator.canAct(this.claims, this.teams, claim, this.member.id(), true, false,
+            ClaimProtectionEvaluator.ProtectionAction.BLOCK_EDIT));
+
+        // Disabling fake_players_by_id blocks even member-owned fake players unless fake_players is enabled.
+        this.claims.updateSetting(this.owner.id(), "fake_players_by_id", "false");
+        assertFalse(ClaimProtectionEvaluator.canAct(this.claims, this.teams, claim, this.member.id(), true, false,
+            ClaimProtectionEvaluator.ProtectionAction.BLOCK_EDIT));
+        this.claims.updateSetting(this.owner.id(), "fake_players", "true");
+        assertTrue(ClaimProtectionEvaluator.canAct(this.claims, this.teams, claim, this.member.id(), true, false,
+            ClaimProtectionEvaluator.ProtectionAction.BLOCK_EDIT));
+    }
 }

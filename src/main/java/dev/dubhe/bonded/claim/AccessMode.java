@@ -14,6 +14,18 @@ public enum AccessMode {
     /** All players. */
     PUBLIC;
 
+    public String key() {
+        return this.name().toLowerCase(Locale.ROOT);
+    }
+
+    public AccessMode next() {
+        return switch (this) {
+            case TEAM -> TRUSTED;
+            case TRUSTED -> PUBLIC;
+            case PUBLIC -> TEAM;
+        };
+    }
+
     public static Optional<AccessMode> parse(@Nullable String raw) {
         if (raw == null || raw.isBlank()) {
             return Optional.empty();

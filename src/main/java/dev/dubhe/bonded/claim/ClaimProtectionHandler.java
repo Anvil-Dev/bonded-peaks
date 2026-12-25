@@ -442,7 +442,7 @@ public final class ClaimProtectionHandler {
             attacker.getUUID(),
             isFake(attacker),
             bypass,
-            ClaimProtectionEvaluator.ProtectionAction.ENTITY_INTERACT
+            ClaimProtectionEvaluator.ProtectionAction.ENTITY_ATTACK
         );
         return allowed ? null : claim;
     }
