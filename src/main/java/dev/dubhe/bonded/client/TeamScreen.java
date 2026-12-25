@@ -1,5 +1,6 @@
 package dev.dubhe.bonded.client;
 
+import dev.dubhe.bonded.claim.client.ClientClaimState;
 import dev.dubhe.bonded.network.TeamAction;
 import dev.dubhe.bonded.network.TeamReply;
 import dev.dubhe.bonded.network.TeamSnapshot;
@@ -37,6 +38,7 @@ final class TeamScreen extends Screen {
     private int top;
     private int panelWidth;
     private int panelHeight;
+    private int headerRightOffset = 44;
     private boolean received;
     private @Nullable UUID pendingRequest;
     private @Nullable String pendingChat;
@@ -71,6 +73,7 @@ final class TeamScreen extends Screen {
                 this.top + 54, tabWidth, text(value.key), value.icon, () -> this.switchPage(value))
                 .selected(value == this.page));
         }
+        this.headerRightOffset = 44;
         if (!TeamClient.supported()) {
             this.status = text("unsupported");
             return;
@@ -79,10 +82,20 @@ final class TeamScreen extends Screen {
             TeamClient.refresh();
             return;
         }
+        int nextRight = this.right() - 40;
         if (this.isOwner()) {
-            this.addAction(new TeamButton(this.right() - 64, this.top + 12, 24,
+            this.addAction(new TeamButton(nextRight - 24, this.top + 12, 24,
                 text("invite"), TeamIcon.INVITE, () -> this.form(TeamFormScreen.Action.INVITE, null)));
+            nextRight -= 28;
         }
+        if (TeamClient.hasClaimMapOpener() && ClientClaimState.supported() && !this.snapshot.name().isEmpty()) {
+            Component mapLabel = text("claim_map");
+            int mapWidth = Math.clamp(this.font.width(mapLabel) + 16, 48, 96);
+            this.addRenderableWidget(new TeamButton(nextRight - mapWidth, this.top + 12, mapWidth,
+                mapLabel, null, TeamClient::openClaimMap));
+            nextRight -= mapWidth + 4;
+        }
+        this.headerRightOffset = this.right() - (nextRight - 4);
         if (this.page == Page.INVITES) {
             this.inviteWidgets();
         } else if (this.snapshot.name().isEmpty()) {
@@ -340,11 +353,12 @@ final class TeamScreen extends Screen {
         graphics.fill(this.left, this.top, this.right(), this.top + 46, 0xFF243843);
         graphics.fill(this.left, this.top, this.right(), this.top + 2, 0xFF89C9B5);
         TeamIcon.PEAKS.draw(graphics, this.left + 14, this.top + 9, 30);
+        int headerLabelWidth = this.panelWidth - 52 - this.headerRightOffset;
         this.label(graphics, this.snapshot.name().isEmpty() ? this.title : text("team_name", this.snapshot.name()),
-            this.left + 52, this.top + 11, this.panelWidth - 124, TEXT);
+            this.left + 52, this.top + 11, headerLabelWidth, TEXT);
         this.label(graphics, this.snapshot.name().isEmpty() ? text("tagline")
             : text("summary", this.snapshot.members().stream().filter(TeamSnapshot.Member::online).count(), this.snapshot.members().size()),
-            this.left + 52, this.top + 28, this.panelWidth - 124, MUTED);
+            this.left + 52, this.top + 28, headerLabelWidth, MUTED);
         graphics.fill(this.left + 8, this.contentTop() - 4, this.right() - 8, this.bottom() - 40, 0xFF131F28);
         if (!TeamClient.supported() || !this.received) {
             this.empty(graphics, TeamClient.supported() ? "loading" : "unsupported");
