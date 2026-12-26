@@ -5,7 +5,8 @@ lombokPlugin = "9.2.0"
 lombok = "1.18.44"
 modDevGradle = "2.0.148"
 jsr305 = "3.0.2"
-anvillib = "2.0.0+snapshot.599"
+anvillib = "2.0.1+snapshot.761"
+jei = "27.55.0.122"
 
 [libraries]
 jspecify = { group = "org.jspecify", name = "jspecify", version = "1.0.0" }
@@ -14,6 +15,7 @@ anvillib-config = { group = "dev.anvilcraft.lib", name = "anvillib-config-neofor
 anvillib-rendering = { group = "dev.anvilcraft.lib", name = "anvillib-rendering-neoforge-1.21.11", version.ref = "anvillib" }
 anvillib-integration = { group = "dev.anvilcraft.lib", name = "anvillib-integration-neoforge-1.21.11", version.ref = "anvillib" }
 aleeve-atlas = { group = "dev.dubhe.map", name = "aleeve_atlas-neoforge-1.21.11", version = "0.0.1+build.+" }
+jei-neoforge-api = { group = "mezz.jei", name = "jei-1.21.11-neoforge-api", version.ref = "jei" }
 jsr305 = { group = "com.google.code.findbugs", name = "jsr305", version.ref = "jsr305" }
 
 [bundles]

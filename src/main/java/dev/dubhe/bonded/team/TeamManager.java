@@ -30,6 +30,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.regex.Pattern;
 
 import lombok.AllArgsConstructor;
@@ -61,6 +62,7 @@ public class TeamManager {
     private final Map<UUID, List<TeamInvite>> invitesByTarget = new LinkedHashMap<>();
     private final Map<UUID, Long> pendingDisbands = new LinkedHashMap<>();
     private final Map<UUID, String> knownPlayerNames = new LinkedHashMap<>();
+    private final List<TeamLifecycleListener> listeners = new CopyOnWriteArrayList<>();
 
     private TeamManager(MinecraftServer server) {
         this.server = server;
@@ -85,6 +87,17 @@ public class TeamManager {
                 manager.save();
             }
         }
+    }
+
+    public void addListener(TeamLifecycleListener listener) {
+        Objects.requireNonNull(listener, "listener");
+        if (!this.listeners.contains(listener)) {
+            this.listeners.add(listener);
+        }
+    }
+
+    public void removeListener(TeamLifecycleListener listener) {
+        this.listeners.remove(listener);
     }
 
     public void onPlayerLogin(ServerPlayer player) {
@@ -112,7 +125,7 @@ public class TeamManager {
         this.rememberPlayer(owner);
         this.validateCanJoinNewTeam(owner.id());
         validateTeamName(name);
-        String teamKey = normalizeTeamName(name);
+        String teamKey = normalizeKey(name);
         if (this.teamsByName.containsKey(teamKey)) {
             throw new TeamException("commands.bonded_peaks.create.duplicate", name);
         }
@@ -144,7 +157,7 @@ public class TeamManager {
         }
 
         List<TeamInvite> invites = this.invitesByTarget.computeIfAbsent(target.id(), ignored -> new ArrayList<>());
-        invites.removeIf(invite -> invite.inviterId().equals(inviter.id()) || normalizeTeamName(invite.teamName()).equals(normalizeTeamName(team.getName())));
+        invites.removeIf(invite -> invite.inviterId().equals(inviter.id()) || normalizeKey(invite.teamName()).equals(normalizeKey(team.getName())));
         invites.add(new TeamInvite(inviter.id(), inviter.name(), team.getName(), target.id(), now));
         return team;
     }
@@ -173,10 +186,11 @@ public class TeamManager {
         }
 
         team.addMember(target.id());
-        this.teamByMember.put(target.id(), normalizeTeamName(team.getName()));
+        this.teamByMember.put(target.id(), normalizeKey(team.getName()));
         this.clearIncomingInvites(target.id());
         this.pendingDisbands.remove(target.id());
         this.changed();
+        this.notifyMembersChanged(team);
         return team;
     }
 
@@ -191,6 +205,7 @@ public class TeamManager {
         this.teamByMember.remove(player.id());
         this.pendingDisbands.remove(player.id());
         this.changed();
+        this.notifyMembersChanged(team);
         return team;
     }
 
@@ -238,6 +253,7 @@ public class TeamManager {
         this.teamByMember.remove(targetId);
         this.pendingDisbands.remove(targetId);
         this.changed();
+        this.notifyMembersChanged(team);
         return team;
     }
 
@@ -262,8 +278,25 @@ public class TeamManager {
         return team;
     }
 
+    public Team setTeamColor(NameAndId owner, int colorRgb) throws TeamException {
+        this.rememberPlayer(owner);
+        Team team = this.getRequiredTeamFor(owner.id());
+        if (!team.isOwner(owner.id())) {
+            throw new TeamException("commands.bonded_peaks.owner_only");
+        }
+
+        team.setColor(colorRgb);
+        this.changed();
+        this.notifyColorChanged(team);
+        return team;
+    }
+
     public Optional<Team> getTeamByName(String name) {
-        return Optional.ofNullable(this.teamsByName.get(normalizeTeamName(name)));
+        return this.getTeamByKey(name);
+    }
+
+    public Optional<Team> getTeamByKey(String teamKey) {
+        return Optional.ofNullable(this.teamsByName.get(normalizeKey(teamKey)));
     }
 
     public Optional<Team> getTeamFor(UUID playerId) {
@@ -341,13 +374,14 @@ public class TeamManager {
     }
 
     private void disband(Team team) {
-        this.teamsByName.remove(normalizeTeamName(team.getName()));
+        this.teamsByName.remove(normalizeKey(team.getName()));
         for (UUID memberId : team.getMembers()) {
             this.teamByMember.remove(memberId);
             this.pendingDisbands.remove(memberId);
         }
         this.removeInvitesForTeam(team.getName());
         this.changed();
+        this.notifyDisbanded(team);
     }
 
     private void clearIncomingInvites(UUID targetId) {
@@ -355,9 +389,9 @@ public class TeamManager {
     }
 
     private void removeInvitesForTeam(String teamName) {
-        String teamKey = normalizeTeamName(teamName);
+        String teamKey = normalizeKey(teamName);
         this.invitesByTarget.values().removeIf(invites -> {
-            invites.removeIf(invite -> normalizeTeamName(invite.teamName()).equals(teamKey));
+            invites.removeIf(invite -> normalizeKey(invite.teamName()).equals(teamKey));
             return invites.isEmpty();
         });
     }
@@ -456,7 +490,7 @@ public class TeamManager {
                 try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
                     StoredTeam storedTeam = GSON.fromJson(reader, StoredTeam.class);
                     Team team = fromStoredTeam(storedTeam);
-                    String teamKey = normalizeTeamName(team.getName());
+                    String teamKey = normalizeKey(team.getName());
                     if (this.teamsByName.containsKey(teamKey)) {
                         LOGGER.warn("Duplicate team definition found for {}, file {} is ignored", team.getName(), file);
                         continue;
@@ -474,6 +508,24 @@ public class TeamManager {
         }
     }
 
+    private void notifyDisbanded(Team team) {
+        for (TeamLifecycleListener listener : this.listeners) {
+            listener.onTeamDisbanded(team);
+        }
+    }
+
+    private void notifyMembersChanged(Team team) {
+        for (TeamLifecycleListener listener : this.listeners) {
+            listener.onTeamMembersChanged(team);
+        }
+    }
+
+    private void notifyColorChanged(Team team) {
+        for (TeamLifecycleListener listener : this.listeners) {
+            listener.onTeamColorChanged(team);
+        }
+    }
+
     private void writeJson(Path path, Object data) throws IOException {
         try (Writer writer = Files.newBufferedWriter(path, StandardCharsets.UTF_8)) {
             GSON.toJson(data, writer);
@@ -481,7 +533,7 @@ public class TeamManager {
     }
 
     private static String teamFileName(String teamName) {
-        String normalized = normalizeTeamName(teamName);
+        String normalized = normalizeKey(teamName);
         String safeName = TEAM_FILE_SAFE_PATTERN.matcher(normalized).replaceAll("_");
         if (safeName.isBlank()) {
             safeName = "team";
@@ -498,6 +550,7 @@ public class TeamManager {
             .name(team.getName())
             .owner(team.getOwner().toString())
             .createTime(team.getCreateTime())
+            .color(team.getColor())
             .build();
         for (UUID memberId : team.getMembers()) {
             storedTeam.members.add(memberId.toString());
@@ -514,11 +567,12 @@ public class TeamManager {
         for (String member : storedTeam.members()) {
             members.add(UUID.fromString(member));
         }
-        return new Team(storedTeam.name(), owner, members, storedTeam.createTime());
+        int color = storedTeam.color() != null ? storedTeam.color() : Team.defaultColorFor(storedTeam.name());
+        return new Team(storedTeam.name(), owner, members, storedTeam.createTime(), color);
     }
 
-    private static String normalizeTeamName(String name) {
-        return name.toLowerCase(Locale.ROOT);
+    public static String normalizeKey(String teamName) {
+        return teamName.toLowerCase(Locale.ROOT);
     }
 
     public static NameAndId singleProfile(Collection<NameAndId> profiles) throws TeamException {
@@ -530,6 +584,18 @@ public class TeamManager {
             throw new TeamException("commands.bonded_peaks.player.multiple");
         }
         return profiles.iterator().next();
+    }
+
+    /** Lifecycle callbacks emitted after team mutations have been saved and synced. */
+    public interface TeamLifecycleListener {
+        default void onTeamDisbanded(Team team) {
+        }
+
+        default void onTeamMembersChanged(Team team) {
+        }
+
+        default void onTeamColorChanged(Team team) {
+        }
     }
 
     public static final class TeamException extends Exception {
@@ -557,6 +623,7 @@ public class TeamManager {
         private final String owner;
         private final List<String> members = new ArrayList<>();
         private final long createTime;
+        private final @Nullable Integer color;
     }
 
     private static final class PlayersStorageData {

@@ -50,4 +50,20 @@ class TeamActionTest {
             buffer.release();
         }
     }
+
+    @Test
+    void validatesClaimPermissionAndTrustActions() {
+        assertTrue(new TeamAction(UUID.randomUUID(), TeamAction.Kind.CLAIM_SETTING, "example", "block_edit=team").validArgument());
+        assertTrue(new TeamAction(UUID.randomUUID(), TeamAction.Kind.CLAIM_SETTING, "example", "entity_attack=public").validArgument());
+        assertTrue(new TeamAction(UUID.randomUUID(), TeamAction.Kind.CLAIM_SETTING, "example", "fake_players_by_id=false").validArgument());
+        assertFalse(new TeamAction(UUID.randomUUID(), TeamAction.Kind.CLAIM_SETTING, "example", "block_edit=true").validArgument());
+        assertFalse(new TeamAction(UUID.randomUUID(), TeamAction.Kind.CLAIM_SETTING, "example", "pvp=public").validArgument());
+        assertFalse(new TeamAction(UUID.randomUUID(), TeamAction.Kind.CLAIM_SETTING, "example", "unknown=true").validArgument());
+        assertFalse(new TeamAction(UUID.randomUUID(), TeamAction.Kind.CLAIM_SETTING, "example", "pvp=true=false").validArgument());
+
+        assertTrue(new TeamAction(UUID.randomUUID(), TeamAction.Kind.TRUST, "example", "Steve").validArgument());
+        assertFalse(new TeamAction(UUID.randomUUID(), TeamAction.Kind.TRUST, "example", "@a").validArgument());
+        assertTrue(new TeamAction(UUID.randomUUID(), TeamAction.Kind.UNTRUST, "example", UUID.randomUUID().toString()).validArgument());
+        assertFalse(new TeamAction(UUID.randomUUID(), TeamAction.Kind.UNTRUST, "example", "Steve").validArgument());
+    }
 }
