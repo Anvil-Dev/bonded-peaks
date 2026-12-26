@@ -68,6 +68,20 @@ final class BondedTeamProvider implements TeamProvider {
 
     @Override
     public int teamColor(String teamId) {
+        MinecraftServer server = server();
+        if (server != null) {
+            return TeamManager.get(server).listTeams().stream()
+                .filter(team -> TeamRoster.idFor(team.getName()).equals(teamId))
+                .mapToInt(team -> 0xFF000000 | (team.getColor() & 0xFFFFFF))
+                .findFirst()
+                .orElse(0xFFFFFFFF);
+        }
+        if (FMLEnvironment.dist == Dist.CLIENT) {
+            TeamRoster.Entry team = ClientAccess.roster().team(teamId);
+            if (team != null) {
+                return 0xFF000000 | (team.color() & 0xFFFFFF);
+            }
+        }
         return 0xFFFFFFFF;
     }
 

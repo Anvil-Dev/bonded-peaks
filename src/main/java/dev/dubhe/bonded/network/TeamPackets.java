@@ -1,6 +1,8 @@
 package dev.dubhe.bonded.network;
 
 import dev.dubhe.bonded.BondedPeaks;
+import dev.dubhe.bonded.claim.ClaimManager;
+import dev.dubhe.bonded.claim.TeamClaimSettings;
 import dev.dubhe.bonded.team.TeamInvite;
 import dev.dubhe.bonded.team.TeamManager;
 import net.minecraft.network.FriendlyByteBuf;
@@ -27,7 +29,7 @@ public final class TeamPackets {
 
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("team-ui-1").optional();
+        var registrar = event.registrar("team-ui-2").optional();
         registrar.playToServer(Request.TYPE, Request.CODEC, TeamPackets::snapshot);
         registrar.playToServer(TeamAction.TYPE, TeamAction.CODEC, TeamActions::execute);
         registrar.playToClient(TeamSnapshot.TYPE, TeamSnapshot.CODEC);
@@ -49,18 +51,29 @@ public final class TeamPackets {
     }
 
     static void sendSnapshot(ServerPlayer player, IPayloadContext context) {
-        TeamManager teams = TeamManager.get(player.level().getServer());
+        var server = player.level().getServer();
+        TeamManager teams = TeamManager.get(server);
         var team = teams.getTeamFor(player.getUUID()).orElse(null);
         List<TeamSnapshot.Member> members = team == null ? List.of() : team.getMembers().stream()
             .map(id -> new TeamSnapshot.Member(id, teams.resolvePlayerName(id), team.isOwner(id),
-                player.level().getServer().getPlayerList().getPlayer(id) != null))
+                server.getPlayerList().getPlayer(id) != null))
             .toList();
         long now = System.currentTimeMillis();
         List<TeamSnapshot.Invite> invites = teams.getInvitesFor(player.getUUID(), now).stream()
             .map(invite -> new TeamSnapshot.Invite(invite.teamName(), invite.inviterId(), invite.inviterName(),
                 (int) ((TeamInvite.EXPIRE_AFTER_MILLIS - (now - invite.sentAt()) + 999) / 1000)))
             .toList();
-        context.reply(new TeamSnapshot(team == null ? "" : team.getName(), members, invites));
+        TeamSnapshot.ClaimSettings claimSettings = TeamSnapshot.ClaimSettings.DEFAULT;
+        List<TeamSnapshot.TrustedPlayer> trustedPlayers = List.of();
+        if (team != null) {
+            TeamClaimSettings settings = ClaimManager.get(server).getSettings(TeamManager.normalizeKey(team.getName()));
+            claimSettings = TeamSnapshot.ClaimSettings.from(settings);
+            trustedPlayers = settings.getTrustedPlayers().stream()
+                .map(id -> new TeamSnapshot.TrustedPlayer(id, teams.resolvePlayerName(id),
+                    server.getPlayerList().getPlayer(id) != null))
+                .toList();
+        }
+        context.reply(new TeamSnapshot(team == null ? "" : team.getName(), members, invites, claimSettings, trustedPlayers));
     }
 
     /** 不携带目标玩家，防止请求他人的邀请数据。 */

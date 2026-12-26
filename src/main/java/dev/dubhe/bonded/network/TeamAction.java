@@ -33,20 +33,37 @@ public record TeamAction(UUID requestId, Kind kind, String team, String argument
         return switch (this.kind) {
             case LEAVE, DISBAND -> this.argument.isEmpty();
             case CREATE, CHAT -> !this.argument.isBlank();
-            case INVITE -> !this.argument.isEmpty() && !this.argument.startsWith("@") && StringUtil.isValidPlayerName(this.argument);
-            case ACCEPT, KICK, TRANSFER -> {
+            case INVITE, TRUST -> !this.argument.isEmpty() && !this.argument.startsWith("@") && StringUtil.isValidPlayerName(this.argument);
+            case ACCEPT, KICK, TRANSFER, UNTRUST -> {
                 try {
                     yield UUID.fromString(this.argument).toString().equals(this.argument);
                 } catch (IllegalArgumentException exception) {
                     yield false;
                 }
             }
+            case CLAIM_SETTING -> isValidClaimSettingArgument(this.argument);
+        };
+    }
+
+    private static boolean isValidClaimSettingArgument(String argument) {
+        int eq = argument.indexOf('=');
+        if (eq <= 0 || eq != argument.lastIndexOf('=') || eq == argument.length() - 1) {
+            return false;
+        }
+        String key = argument.substring(0, eq);
+        String value = argument.substring(eq + 1);
+        return switch (key) {
+            case "block_edit", "block_interact", "entity_interact", "entity_attack" ->
+                "team".equals(value) || "trusted".equals(value) || "public".equals(value);
+            case "explosions", "mob_griefing", "fake_players", "fake_players_by_id", "pvp" ->
+                "true".equals(value) || "false".equals(value);
+            default -> false;
         };
     }
 
     /** 操作集合与服务端队伍命令对应。 */
     public enum Kind {
-        CREATE, INVITE, ACCEPT, KICK, TRANSFER, LEAVE, DISBAND, CHAT;
+        CREATE, INVITE, ACCEPT, KICK, TRANSFER, LEAVE, DISBAND, CHAT, CLAIM_SETTING, TRUST, UNTRUST;
 
         public String command() {
             return this.name().toLowerCase(Locale.ROOT);
