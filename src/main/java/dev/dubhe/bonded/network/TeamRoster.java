@@ -1,9 +1,10 @@
 package dev.dubhe.bonded.network;
 
 import dev.dubhe.bonded.BondedPeaks;
+import dev.dubhe.bonded.team.Team;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
@@ -22,7 +23,9 @@ public final class TeamRoster implements CustomPacketPayload {
         (buffer, player) -> buffer.writeUUID(player), buffer -> buffer.readUUID());
     private static final StreamCodec<FriendlyByteBuf, Entry> ENTRY_CODEC = StreamCodec.composite(
         ByteBufCodecs.STRING_UTF8, Entry::name,
-        PLAYER_CODEC.apply(ByteBufCodecs.list()), Entry::members, Entry::new);
+        PLAYER_CODEC.apply(ByteBufCodecs.list()), Entry::members,
+        ByteBufCodecs.INT, Entry::color,
+        Entry::new);
     public static final StreamCodec<FriendlyByteBuf, TeamRoster> CODEC = ENTRY_CODEC.apply(ByteBufCodecs.list())
         .map(TeamRoster::new, roster -> roster.entries);
 
@@ -72,9 +75,14 @@ public final class TeamRoster implements CustomPacketPayload {
     }
 
     /** 队伍保留原始名称用于显示，成员列表在快照创建后不可修改。 */
-    public record Entry(String name, List<UUID> members) {
+    public record Entry(String name, List<UUID> members, int color) {
+        public Entry(String name, List<UUID> members) {
+            this(name, members, Team.defaultColorFor(name));
+        }
+
         public Entry {
             members = List.copyOf(members);
+            color = color & 0xFFFFFF;
         }
     }
 }

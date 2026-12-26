@@ -2,8 +2,11 @@ package dev.dubhe.bonded.command;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import dev.dubhe.bonded.claim.ClaimManager;
+import dev.dubhe.bonded.claim.network.ClaimSyncService;
 import dev.dubhe.bonded.team.Team;
 import dev.dubhe.bonded.team.TeamManager;
 import dev.dubhe.bonded.team.TeamManager.TeamException;
@@ -28,77 +31,77 @@ public final class BondedPeaksCommands {
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        dispatcher.register(
-            Commands.literal("bondedpeaks")
-                .executes(BondedPeaksCommands::showHelp)
-                .then(
-                    Commands.literal("create")
-                        .then(
-                            Commands.argument("name", StringArgumentType.greedyString())
-                                .executes(BondedPeaksCommands::createTeam)
-                        )
-                )
-                .then(
-                    Commands.literal("invite")
-                        .then(
-                            Commands.argument("player", GameProfileArgument.gameProfile())
-                                .executes(BondedPeaksCommands::invitePlayer)
-                        )
-                )
-                .then(
-                    Commands.literal("accept")
-                        .executes(context -> acceptInvite(context, null))
-                        .then(
-                            Commands.argument("inviter", GameProfileArgument.gameProfile())
-                                .executes(BondedPeaksCommands::acceptInviteByInviter)
-                        )
-                )
-                .then(
-                    Commands.literal("leave")
-                        .executes(BondedPeaksCommands::leaveTeam)
-                )
-                .then(
-                    Commands.literal("disband")
-                        .executes(BondedPeaksCommands::disbandTeam)
-                )
-                .then(
-                    Commands.literal("confirm")
-                        .executes(BondedPeaksCommands::confirmDisband)
-                )
-                .then(
-                    Commands.literal("kick")
-                        .then(
-                            Commands.argument("player", GameProfileArgument.gameProfile())
-                                .executes(BondedPeaksCommands::kickPlayer)
-                        )
-                )
-                .then(
-                    Commands.literal("transfer")
-                        .then(
-                            Commands.argument("player", GameProfileArgument.gameProfile())
-                                .executes(BondedPeaksCommands::transferOwner)
-                        )
-                )
-                .then(
-                    Commands.literal("list")
-                        .executes(BondedPeaksCommands::listTeams)
-                )
-                .then(
-                    Commands.literal("info")
-                        .executes(BondedPeaksCommands::showOwnTeamInfo)
-                        .then(
-                            Commands.argument("name", StringArgumentType.greedyString())
-                                .executes(BondedPeaksCommands::showNamedTeamInfo)
-                        )
-                )
-                .then(
-                    Commands.literal("chat")
-                        .then(
-                            Commands.argument("message", StringArgumentType.greedyString())
-                                .executes(BondedPeaksCommands::chat)
-                        )
-                )
-        );
+        LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("bondedpeaks")
+            .executes(BondedPeaksCommands::showHelp)
+            .then(
+                Commands.literal("create")
+                    .then(
+                        Commands.argument("name", StringArgumentType.greedyString())
+                            .executes(BondedPeaksCommands::createTeam)
+                    )
+            )
+            .then(
+                Commands.literal("invite")
+                    .then(
+                        Commands.argument("player", GameProfileArgument.gameProfile())
+                            .executes(BondedPeaksCommands::invitePlayer)
+                    )
+            )
+            .then(
+                Commands.literal("accept")
+                    .executes(context -> acceptInvite(context, null))
+                    .then(
+                        Commands.argument("inviter", GameProfileArgument.gameProfile())
+                            .executes(BondedPeaksCommands::acceptInviteByInviter)
+                    )
+            )
+            .then(
+                Commands.literal("leave")
+                    .executes(BondedPeaksCommands::leaveTeam)
+            )
+            .then(
+                Commands.literal("disband")
+                    .executes(BondedPeaksCommands::disbandTeam)
+            )
+            .then(
+                Commands.literal("confirm")
+                    .executes(BondedPeaksCommands::confirmDisband)
+            )
+            .then(
+                Commands.literal("kick")
+                    .then(
+                        Commands.argument("player", GameProfileArgument.gameProfile())
+                            .executes(BondedPeaksCommands::kickPlayer)
+                    )
+            )
+            .then(
+                Commands.literal("transfer")
+                    .then(
+                        Commands.argument("player", GameProfileArgument.gameProfile())
+                            .executes(BondedPeaksCommands::transferOwner)
+                    )
+            )
+            .then(
+                Commands.literal("list")
+                    .executes(BondedPeaksCommands::listTeams)
+            )
+            .then(
+                Commands.literal("info")
+                    .executes(BondedPeaksCommands::showOwnTeamInfo)
+                    .then(
+                        Commands.argument("name", StringArgumentType.greedyString())
+                            .executes(BondedPeaksCommands::showNamedTeamInfo)
+                    )
+            )
+            .then(
+                Commands.literal("chat")
+                    .then(
+                        Commands.argument("message", StringArgumentType.greedyString())
+                            .executes(BondedPeaksCommands::chat)
+                    )
+            );
+        ClaimCommands.register(root);
+        dispatcher.register(root);
 
         dispatcher.register(Commands.literal("bp")
             .then(
@@ -122,6 +125,8 @@ public final class BondedPeaksCommands {
 
         try {
             Team team = manager.createTeam(owner, teamName, context.getSource().getServer().overworld().getGameTime());
+            ClaimSyncService.broadcastTeamMeta(context.getSource().getServer(), team);
+            ClaimSyncService.sendQuotaTo(player);
             BondedPeaksCommands.sendSuccess(
                 context.getSource(),
                 Component.translatable("commands.bonded_peaks.create.success", team.getName())
@@ -284,6 +289,8 @@ public final class BondedPeaksCommands {
         try {
             NameAndId target = BondedPeaksCommands.resolveSingleProfile(context, "player");
             Team team = manager.transfer(BondedPeaksCommands.nameAndId(player), target.id());
+            ClaimSyncService.broadcastTeamMeta(context.getSource().getServer(), team);
+            ClaimSyncService.sendQuotaToTeam(context.getSource().getServer(), TeamManager.normalizeKey(team.getName()));
             Component notice = Component.translatable("commands.bonded_peaks.transfer.success", target.name(), team.getName());
             BondedPeaksCommands.sendSuccess(context.getSource(), notice);
             ServerPlayer targetPlayer = context.getSource().getServer().getPlayerList().getPlayer(target.id());
@@ -378,15 +385,36 @@ public final class BondedPeaksCommands {
     }
 
     private static void renderTeamInfo(CommandSourceStack source, TeamManager manager, Team team) {
+        ClaimManager claims = ClaimManager.get(source.getServer());
+        String teamKey = TeamManager.normalizeKey(team.getName());
         BondedPeaksCommands.sendSuccess(source, Component.translatable("commands.bonded_peaks.info.header", team.getName()));
         BondedPeaksCommands.sendSuccess(
             source,
             Component.translatable("commands.bonded_peaks.info.owner", manager.resolvePlayerName(team.getOwner()))
         );
+        BondedPeaksCommands.sendSuccess(
+            source,
+            Component.translatable(
+                "commands.bonded_peaks.info.color",
+                Component.literal(ClaimCommands.formatHexColor(team.getColor())).withColor(team.getColor())
+            )
+        );
         BondedPeaksCommands.sendSuccess(source, Component.translatable("commands.bonded_peaks.info.count", team.getMemberCount()));
         BondedPeaksCommands.sendSuccess(
             source,
             Component.translatable("commands.bonded_peaks.info.members", String.join("、", manager.resolveMemberNames(team)))
+        );
+        BondedPeaksCommands.sendSuccess(
+            source,
+            Component.translatable("commands.bonded_peaks.info.claims", claims.getClaimedCount(teamKey), claims.getMaxClaims(team))
+        );
+        BondedPeaksCommands.sendSuccess(
+            source,
+            Component.translatable(
+                "commands.bonded_peaks.info.forceloads",
+                claims.getForceLoadedCount(teamKey),
+                claims.getMaxForceLoads(team)
+            )
         );
         BondedPeaksCommands.sendSuccess(
             source,
