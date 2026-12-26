@@ -4,7 +4,7 @@ import dev.anvilcraft.lib.v2.rendering.sdf.SdfGraphics;
 import net.minecraft.client.gui.GuiGraphics;
 
 enum TeamIcon {
-    PEAKS, MEMBER, CROWN, CHAT, INVITE, SEND, LEAVE, CLOSE, CHECK, REMOVE;
+    PEAKS, MEMBER, CROWN, SHIELD, CHAT, INVITE, SEND, LEAVE, CLOSE, CHECK, REMOVE;
 
     void draw(GuiGraphics graphics, int x, int y, int size) {
         graphics.pose().pushMatrix();
@@ -29,6 +29,15 @@ enum TeamIcon {
                     line(graphics, 16, 11, 21, 7, edge + 1.5f, color);
                     line(graphics, 21, 7, 19, 17, edge + 1.5f, color);
                     box(graphics, 12, 18, 15, 4, 1, edge, color);
+                }
+                case SHIELD -> {
+                    line(graphics, 5.5f, 5.5f, 18.5f, 5.5f, edge + 1.5f, color);
+                    line(graphics, 5.5f, 5.5f, 5.5f, 12.5f, edge + 1.5f, color);
+                    line(graphics, 18.5f, 5.5f, 18.5f, 12.5f, edge + 1.5f, color);
+                    line(graphics, 5.5f, 12.5f, 12, 19.5f, edge + 1.6f, color);
+                    line(graphics, 18.5f, 12.5f, 12, 19.5f, edge + 1.6f, color);
+                    box(graphics, 12, 10.5f, 10, 8, 1.5f, edge, color);
+                    circle(graphics, 12, 14.5f, 3.2f, edge, color);
                 }
                 case CHAT -> {
                     box(graphics, 12, 10, 17, 12, 3, edge, color);

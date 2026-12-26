@@ -53,10 +53,10 @@ final class TeamFormScreen extends Screen {
             this.draft = this.input.getValue();
         }
         this.formWidth = Math.min(360, this.width - 32);
-        this.formHeight = Math.min(this.action == Action.INVITE ? 270 : 190, this.height - 32);
+        this.formHeight = Math.min(this.isPlayerPicker() ? 270 : 190, this.height - 32);
         this.left = (this.width - this.formWidth) / 2;
         this.top = (this.height - this.formHeight) / 2;
-        if (this.action == Action.CREATE || this.action == Action.INVITE) {
+        if (this.action == Action.CREATE || this.isPlayerPicker()) {
             this.input = this.addRenderableWidget(new EditBox(this.font, this.left + 16, this.top + 62,
                 this.formWidth - 32, 20, TeamScreen.text(this.action == Action.CREATE ? "name_hint" : "player_hint")));
             this.input.setMaxLength(this.action == Action.CREATE ? 24 : 16);
@@ -75,7 +75,7 @@ final class TeamFormScreen extends Screen {
             TeamScreen.text("cancel"), TeamIcon.CLOSE, this::onClose));
         this.submit = this.addRenderableWidget(new TeamButton(this.left + 20 + buttonWidth,
             this.top + this.formHeight - 36, buttonWidth, TeamScreen.text(this.action.key), TeamIcon.CHECK, this::submit));
-        if (this.action != Action.CREATE && this.action != Action.INVITE) {
+        if (this.action != Action.CREATE && !this.isPlayerPicker()) {
             this.submit.danger();
         }
         this.validate();
@@ -151,9 +151,13 @@ final class TeamFormScreen extends Screen {
             this.error = TeamScreen.text("waiting");
         }
         this.validate();
-        if (this.action == Action.INVITE && !this.playerNames.equals(this.candidates())) {
+        if (this.isPlayerPicker() && !this.playerNames.equals(this.candidates())) {
             this.rebuildPlayers();
         }
+    }
+
+    private boolean isPlayerPicker() {
+        return this.action == Action.INVITE || this.action == Action.TRUST;
     }
 
     private List<String> candidates() {
@@ -164,6 +168,8 @@ final class TeamFormScreen extends Screen {
         String query = this.input.getValue().toLowerCase(Locale.ROOT);
         return connection.getOnlinePlayers().stream()
             .filter(info -> this.parent.snapshot().members().stream().noneMatch(member -> member.id().equals(info.getProfile().id())))
+            .filter(info -> this.action != Action.TRUST
+                || this.parent.snapshot().trustedPlayers().stream().noneMatch(trusted -> trusted.id().equals(info.getProfile().id())))
             .map(info -> info.getProfile().name())
             .filter(name -> name.toLowerCase(Locale.ROOT).contains(query))
             .sorted(String.CASE_INSENSITIVE_ORDER).toList();
@@ -174,7 +180,7 @@ final class TeamFormScreen extends Screen {
             this.removeWidget(button);
         }
         this.playerButtons.clear();
-        if (this.action != Action.INVITE) {
+        if (!this.isPlayerPicker()) {
             return;
         }
         this.playerNames = this.candidates();
@@ -208,6 +214,10 @@ final class TeamFormScreen extends Screen {
         Component description = TeamScreen.text(this.action.key + "_description", this.team,
             this.target == null ? "" : this.target.name());
         graphics.drawWordWrap(this.font, description, this.left + 16, this.top + 35, this.formWidth - 32, TeamScreen.MUTED, false);
+        if (this.isPlayerPicker() && this.playerNames.isEmpty()) {
+            graphics.drawWordWrap(this.font, TeamScreen.text("no_online_candidates"),
+                this.left + 16, this.top + 96, this.formWidth - 32, TeamScreen.MUTED, false);
+        }
         Component feedback = this.pending ? TeamScreen.text("pending") : this.error;
         if (feedback != null) {
             graphics.enableScissor(this.left + 16, this.top + this.formHeight - 66, this.left + this.formWidth - 16, this.top + this.formHeight - 40);
@@ -219,7 +229,7 @@ final class TeamFormScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        if (this.action == Action.INVITE && scrollY != 0 && mouseX >= this.left && mouseX < this.left + this.formWidth
+        if (this.isPlayerPicker() && scrollY != 0 && mouseX >= this.left && mouseX < this.left + this.formWidth
             && mouseY >= this.top + 90 && mouseY < this.top + this.formHeight - 66) {
             int rows = Math.max(0, (this.formHeight - 156) / 26);
             this.playerScroll = Math.clamp(this.playerScroll + (scrollY > 0 ? -1 : 1), 0, Math.max(0, this.candidates().size() - rows));
@@ -250,7 +260,7 @@ final class TeamFormScreen extends Screen {
     }
 
     enum Action {
-        CREATE("create"), INVITE("invite"), KICK("kick"), TRANSFER("transfer"), LEAVE("leave"), DISBAND("disband");
+        CREATE("create"), INVITE("invite"), TRUST("trust"), KICK("kick"), TRANSFER("transfer"), LEAVE("leave"), DISBAND("disband");
 
         private final String key;
 
