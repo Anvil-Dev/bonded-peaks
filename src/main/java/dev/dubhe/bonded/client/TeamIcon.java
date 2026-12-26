@@ -3,7 +3,7 @@ package dev.dubhe.bonded.client;
 import net.minecraft.client.gui.GuiGraphics;
 
 enum TeamIcon {
-    PEAKS, MEMBER, CROWN, CHAT, INVITE, SEND, LEAVE, CLOSE, CHECK, REMOVE;
+    PEAKS, MEMBER, CROWN, SHIELD, CHAT, INVITE, SEND, LEAVE, CLOSE, CHECK, REMOVE;
 
     void draw(GuiGraphics graphics, int x, int y, int size) {
         var pose = graphics.pose().last().pose();
