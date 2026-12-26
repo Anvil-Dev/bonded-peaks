@@ -23,7 +23,10 @@
 - 队伍列表与详情查询，离线成员名通过缓存显示
 - 数据自动持久化，随世界存档保存
 - 按 `G` 或输入 `/bpui` 打开队伍界面，支持成员管理、聊天、邀请与操作确认
-- 与 Aleeve Atlas 联动，使用本模组队伍判定地图共享、队友位置、路径点、标点与雷达
+- 独立领地圈占与保护：支持半径/指定坐标圈占、放弃、信任名单与细粒度保护设置
+- 领地强加载：支持在已圈占区块上开启/关闭强加载，以及离线宽限时间配置
+- 自定义队色：队长可通过 `/bondedpeaks color <#RRGGBB>` 设置队伍与领地颜色
+- 与 Aleeve Atlas 联动，使用本模组队伍判定地图共享、队友位置、路径点、标点与雷达，并在安装双方模组时提供领地地图叠加与交互式圈占界面
 
 ## 环境要求
 
@@ -69,6 +72,16 @@
 | `/bondedpeaks list` | 所有玩家 | 列出服务器上所有队伍 |
 | `/bondedpeaks info [队名]` | 所有玩家 | 查看队伍详情（不填队名则查看自己的队伍） |
 | `/bondedpeaks chat <消息>` | 成员 | 向全队发送消息，可简写为 `/bp <消息>` |
+| `/bondedpeaks claim [半径]` | 队员/队长 | 圈占当前区块或半径（0–8）内的方形区块 |
+| `/bondedpeaks claim at <x> <z>` | 队员/队长 | 圈占当前维度指定区块坐标 |
+| `/bondedpeaks claim info \| list \| map` | 所有玩家 | 查看当前区块归属、本队领地列表或 9×9 ASCII 领地图 |
+| `/bondedpeaks claim trust \| untrust <玩家>` | 队长 | 添加或移除领地信任玩家（`claim trusted` 查看列表） |
+| `/bondedpeaks claim setting [键 值]` | 队长（查询全员） | 查看或修改领地保护设置（`block_edit`、`block_interact`、`entity_interact`、`explosions`、`mob_griefing`、`fake_players`、`pvp`） |
+| `/bondedpeaks claim admin <子命令>` | 管理员 (OP≥2) | `bypass`、`unclaim [半径]`、`unclaim_team <队名>`、`extra_claims`、`extra_forceloads`、`info` |
+| `/bondedpeaks unclaim [半径 \| at <x> <z> \| all \| all_dimensions]` | 队员/队长 | 放弃指定区块、当前维度全部领地或全部维度领地 |
+| `/bondedpeaks forceload [半径 \| at <x> <z>]` | 队员/队长 | 在已圈占区块上开启强加载 |
+| `/bondedpeaks unforceload [半径 \| at <x> <z> \| all]` | 队员/队长 | 关闭指定或全部区块强加载 |
+| `/bondedpeaks color <#RRGGBB>` | 队长 | 设置队伍与领地显示颜色（兼容无 `#` 的 6 位十六进制） |
 
 ### 常见流程
 
@@ -132,6 +145,7 @@
 ```
 <世界目录>/serverconfig/bonded_peaks/
 ├── teams/           # 每支队伍一个 JSON 文件（<队名>_<哈希>.json）
+├── claims.json      # 领地区块、强加载状态、信任名单与保护设置
 └── players.json     # 玩家名缓存（用于离线成员名的显示）
 ```
 

@@ -4,6 +4,7 @@ dependencies {
 
     compileOnly libs.jsr305
     compileOnly libs.jspecify
+    compileOnly libs.jei.neoforge.api
     compileOnly(libs.aleeve.atlas) { transitive = false }
     testImplementation(libs.aleeve.atlas) { transitive = false }
 

@@ -1,5 +1,6 @@
 package dev.dubhe.bonded.network;
 
+import dev.dubhe.bonded.claim.AccessMode;
 import io.netty.buffer.Unpooled;
 import net.minecraft.network.FriendlyByteBuf;
 import org.junit.jupiter.api.Test;
@@ -16,10 +17,26 @@ class TeamSnapshotTest {
     void roundTripPreservesIdentityPermissionsAndInvites() {
         UUID owner = UUID.randomUUID();
         UUID member = UUID.randomUUID();
-        TeamSnapshot snapshot = new TeamSnapshot("山河", List.of(
-            new TeamSnapshot.Member(owner, "foo", true, true),
-            new TeamSnapshot.Member(member, "bar", false, false)), List.of(
-            new TeamSnapshot.Invite("example", owner, "foo", 42)));
+        TeamSnapshot snapshot = new TeamSnapshot(
+            "山河",
+            List.of(
+                new TeamSnapshot.Member(owner, "foo", true, true),
+                new TeamSnapshot.Member(member, "bar", false, false)
+            ),
+            List.of(new TeamSnapshot.Invite("example", owner, "foo", 42)),
+            new TeamSnapshot.ClaimSettings(
+                AccessMode.TEAM,
+                AccessMode.PUBLIC,
+                AccessMode.TRUSTED,
+                AccessMode.TEAM,
+                true,
+                false,
+                true,
+                false,
+                false
+            ),
+            List.of(new TeamSnapshot.TrustedPlayer(UUID.randomUUID(), "ally", true))
+        );
         FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
         try {
             TeamSnapshot.CODEC.encode(buffer, snapshot);
