@@ -36,20 +36,29 @@ float shape(vec2 p) {
         return min(d,box(p,vec2(12,18),vec2(7.5,2),1.0));
     }
     if (icon == 3) {
-        return min(box(p,vec2(12,10),vec2(8.5,6),3.0),segment(p,vec2(7,14),vec2(5,19),1.5));
+        float d = segment(p,vec2(5.5,5.5),vec2(18.5,5.5),1.5);
+        d=min(d,segment(p,vec2(5.5,5.5),vec2(5.5,12.5),1.5));
+        d=min(d,segment(p,vec2(18.5,5.5),vec2(18.5,12.5),1.5));
+        d=min(d,segment(p,vec2(5.5,12.5),vec2(12.0,19.5),1.6));
+        d=min(d,segment(p,vec2(18.5,12.5),vec2(12.0,19.5),1.6));
+        d=min(d,box(p,vec2(12.0,10.5),vec2(5.0,4.0),1.5));
+        return min(d,length(p-vec2(12.0,14.5))-3.2);
     }
     if (icon == 4) {
+        return min(box(p,vec2(12,10),vec2(8.5,6),3.0),segment(p,vec2(7,14),vec2(5,19),1.5));
+    }
+    if (icon == 5) {
         return min(segment(p,vec2(12,5),vec2(12,19),1.5),segment(p,vec2(5,12),vec2(19,12),1.5));
     }
-    if (icon == 5 || icon == 6) {
+    if (icon == 6 || icon == 7) {
         float d=min(segment(p,vec2(5,12),vec2(19,12),1.5),segment(p,vec2(14,6),vec2(20,12),1.5));
         d=min(d,segment(p,vec2(20,12),vec2(14,18),1.5));
-        return icon == 6 ? min(d,segment(p,vec2(5,4),vec2(5,20),1.5)) : d;
-    }
-    if (icon == 7) {
-        return min(segment(p,vec2(6,6),vec2(18,18),1.5),segment(p,vec2(18,6),vec2(6,18),1.5));
+        return icon == 7 ? min(d,segment(p,vec2(5,4),vec2(5,20),1.5)) : d;
     }
     if (icon == 8) {
+        return min(segment(p,vec2(6,6),vec2(18,18),1.5),segment(p,vec2(18,6),vec2(6,18),1.5));
+    }
+    if (icon == 9) {
         return min(segment(p,vec2(5,12),vec2(10,17),1.5),segment(p,vec2(10,17),vec2(20,6),1.5));
     }
     return segment(p,vec2(5,12),vec2(19,12),1.5);
