@@ -1,7 +1,9 @@
 package dev.dubhe.bonded.network;
 
 import dev.dubhe.bonded.BondedPeaks;
+import dev.dubhe.bonded.team.Team;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
@@ -17,12 +19,15 @@ import java.util.UUID;
 public final class TeamRoster implements CustomPacketPayload {
     public static final TeamRoster EMPTY = new TeamRoster(List.of());
     public static final Type<TeamRoster> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(BondedPeaks.MOD_ID, "team_roster"));
-    public static final StreamCodec<FriendlyByteBuf, TeamRoster> CODEC = StreamCodec.of((buffer, roster) -> {
-        buffer.writeCollection(roster.entries, (output, team) -> {
-            output.writeUtf(team.name);
-            output.writeCollection(team.members, (target, member) -> target.writeUUID(member));
-        });
-    }, buffer -> new TeamRoster(buffer.readList(input -> new Entry(input.readUtf(), input.readList(source -> source.readUUID())))));
+    private static final StreamCodec<FriendlyByteBuf, UUID> PLAYER_CODEC = StreamCodec.of(
+        (buffer, player) -> buffer.writeUUID(player), buffer -> buffer.readUUID());
+    private static final StreamCodec<FriendlyByteBuf, Entry> ENTRY_CODEC = StreamCodec.composite(
+        ByteBufCodecs.STRING_UTF8, Entry::name,
+        PLAYER_CODEC.apply(ByteBufCodecs.list()), Entry::members,
+        ByteBufCodecs.INT, Entry::color,
+        Entry::new);
+    public static final StreamCodec<FriendlyByteBuf, TeamRoster> CODEC = ENTRY_CODEC.apply(ByteBufCodecs.list())
+        .map(TeamRoster::new, roster -> roster.entries);
 
     private final List<Entry> entries;
     private final Map<String, Entry> teams;
@@ -70,9 +75,14 @@ public final class TeamRoster implements CustomPacketPayload {
     }
 
     /** 队伍保留原始名称用于显示，成员列表在快照创建后不可修改。 */
-    public record Entry(String name, List<UUID> members) {
+    public record Entry(String name, List<UUID> members, int color) {
+        public Entry(String name, List<UUID> members) {
+            this(name, members, Team.defaultColorFor(name));
+        }
+
         public Entry {
             members = List.copyOf(members);
+            color = color & 0xFFFFFF;
         }
     }
 }

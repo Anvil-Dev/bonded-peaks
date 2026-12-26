@@ -3,6 +3,10 @@ package dev.dubhe.bonded.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import dev.dubhe.bonded.BondedPeaks;
+import dev.dubhe.bonded.claim.client.ClientClaimState;
+import dev.dubhe.bonded.claim.network.ClaimActionReplyPayload;
+import dev.dubhe.bonded.claim.network.ClaimDeltaPayload;
+import dev.dubhe.bonded.claim.network.ClaimQuotaPayload;
 import dev.dubhe.bonded.network.TeamAction;
 import dev.dubhe.bonded.network.TeamPackets;
 import dev.dubhe.bonded.network.TeamReply;
@@ -21,11 +25,13 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /** 注册客户端界面入口，并将服务端反馈交给当前队伍界面。 */
 @EventBusSubscriber(modid = BondedPeaks.MOD_ID, value = Dist.CLIENT)
@@ -34,8 +40,24 @@ public final class TeamClient {
     private static final KeyMapping OPEN = new KeyMapping("key.bonded_peaks.open", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, CATEGORY);
     private static final List<Component> MESSAGES = new ArrayList<>();
     private static String chatTeam = "";
+    private static @Nullable Runnable claimMapOpener;
 
     private TeamClient() {
+    }
+
+    public static void registerClaimMapOpener(Runnable opener) {
+        claimMapOpener = Objects.requireNonNull(opener, "opener");
+    }
+
+    static boolean hasClaimMapOpener() {
+        return claimMapOpener != null;
+    }
+
+    static void openClaimMap() {
+        Runnable opener = claimMapOpener;
+        if (opener != null) {
+            opener.run();
+        }
     }
 
     @SubscribeEvent
@@ -60,11 +82,23 @@ public final class TeamClient {
     }
 
     public static void receive(TeamReply reply, IPayloadContext context) {
-            if (Minecraft.getInstance().screen instanceof TeamScreen screen) {
-                screen.reply(reply);
-            } else if (Minecraft.getInstance().screen instanceof TeamFormScreen form) {
-                form.reply(reply);
-            }
+        if (Minecraft.getInstance().screen instanceof TeamScreen screen) {
+            screen.reply(reply);
+        } else if (Minecraft.getInstance().screen instanceof TeamFormScreen form) {
+            form.reply(reply);
+        }
+    }
+
+    public static void receive(ClaimDeltaPayload payload, IPayloadContext context) {
+        ClientClaimState.applyDelta(payload);
+    }
+
+    public static void receive(ClaimQuotaPayload payload, IPayloadContext context) {
+        ClientClaimState.applyQuota(payload);
+    }
+
+    public static void receive(ClaimActionReplyPayload payload, IPayloadContext context) {
+        ClientClaimState.applyReply(payload);
     }
 
     @SubscribeEvent
@@ -86,7 +120,7 @@ public final class TeamClient {
         }
     }
 
-    private static void open() {
+    static void open() {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player != null) {
             minecraft.setScreen(new TeamScreen());
@@ -96,6 +130,7 @@ public final class TeamClient {
     @SubscribeEvent
     public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
         ClientTeamRoster.update(TeamRoster.EMPTY);
+        ClientClaimState.clear();
         MESSAGES.clear();
         chatTeam = "";
     }
