@@ -34,13 +34,13 @@ class AtlasMembershipTest {
         UUID online = UUID.randomUUID();
         UUID offline = UUID.randomUUID();
         TeamRoster roster = new TeamRoster(List.of(new TeamRoster.Entry("example", List.of(online, offline))));
-        AleeveAtlasIntegration.reportChanges(TeamRoster.EMPTY, roster, online::equals);
+        AleeveAtlasClientIntegration.reportChanges(TeamRoster.EMPTY, roster, online::equals);
         assertEquals(List.of(online), this.changes.stream().map(TeamMembershipChangedEvent::playerId).toList());
         assertEquals(TeamMembershipChangedEvent.Change.JOINED, this.changes.getFirst().change());
         this.changes.clear();
-        AleeveAtlasIntegration.reportChanges(roster, roster, online::equals);
+        AleeveAtlasClientIntegration.reportChanges(roster, roster, online::equals);
         assertTrue(this.changes.isEmpty());
-        AleeveAtlasIntegration.reportChanges(roster, TeamRoster.EMPTY, online::equals);
+        AleeveAtlasClientIntegration.reportChanges(roster, TeamRoster.EMPTY, online::equals);
     }
 
     @Test
@@ -48,13 +48,13 @@ class AtlasMembershipTest {
         UUID player = UUID.randomUUID();
         TeamRoster before = new TeamRoster(List.of(new TeamRoster.Entry("foo", List.of(player))));
         TeamRoster after = new TeamRoster(List.of(new TeamRoster.Entry("bar", List.of(player))));
-        AleeveAtlasIntegration.reportChanges(before, after, player::equals);
+        AleeveAtlasClientIntegration.reportChanges(before, after, player::equals);
         assertEquals(List.of(TeamMembershipChangedEvent.Change.LEFT, TeamMembershipChangedEvent.Change.JOINED),
             this.changes.stream().map(TeamMembershipChangedEvent::change).toList());
         assertEquals(TeamRoster.idFor("foo"), this.changes.getFirst().teamId());
         assertEquals(TeamRoster.idFor("bar"), this.changes.getLast().teamId());
         this.changes.clear();
-        AleeveAtlasIntegration.reportChanges(after, TeamRoster.EMPTY, player::equals);
+        AleeveAtlasClientIntegration.reportChanges(after, TeamRoster.EMPTY, player::equals);
         assertEquals(1, this.changes.size());
         assertEquals(TeamMembershipChangedEvent.Change.LEFT, this.changes.getFirst().change());
     }

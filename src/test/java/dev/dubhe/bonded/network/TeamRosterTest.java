@@ -1,5 +1,6 @@
 package dev.dubhe.bonded.network;
 
+import dev.dubhe.bonded.team.Team;
 import io.netty.buffer.Unpooled;
 import net.minecraft.network.FriendlyByteBuf;
 import org.junit.jupiter.api.Test;
@@ -14,17 +15,22 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class TeamRosterTest {
     @Test
-    void roundTripRetainsAllTeamsAndOfflineMembers() {
+    void roundTripRetainsAllTeamsOfflineMembersAndColors() {
         UUID foo = UUID.randomUUID();
         UUID bar = UUID.randomUUID();
-        TeamRoster original = new TeamRoster(List.of(new TeamRoster.Entry("山河", List.of(foo)), new TeamRoster.Entry("example", List.of(bar))));
+        TeamRoster original = new TeamRoster(List.of(
+            new TeamRoster.Entry("山河", List.of(foo), 0xFF123456),
+            new TeamRoster.Entry("example", List.of(bar))
+        ));
         FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
         try {
             TeamRoster.CODEC.encode(buffer, original);
             TeamRoster decoded = TeamRoster.CODEC.decode(buffer);
             assertEquals(original.membership(), decoded.membership());
             assertEquals("山河", decoded.team(decoded.teamOf(foo)).name());
+            assertEquals(0x123456, decoded.team(decoded.teamOf(foo)).color());
             assertEquals(List.of(bar), decoded.team(decoded.teamOf(bar)).members());
+            assertEquals(Team.defaultColorFor("example"), decoded.team(decoded.teamOf(bar)).color());
             assertEquals(0, buffer.readableBytes());
         } finally {
             buffer.release();
