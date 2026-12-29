@@ -20,7 +20,7 @@ jobs:
       - name: Checkout Atlas API
         uses: actions/checkout@v4
         with:
-          repository: Gu-ZT/aleeve-atlas
+          repository: Anvil-Dev/aleeve-atlas
           ref: dev/26.2
           path: .temp/aleeve-atlas
 
