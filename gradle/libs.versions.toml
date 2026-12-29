@@ -5,7 +5,7 @@ lombokPlugin = "9.2.0"
 lombok = "1.18.44"
 modDevGradle = "2.0.151"
 jsr305 = "3.0.2"
-anvillib = "2.0.1+snapshot.747"
+anvillib = "2.0.1+snapshot.783"
 jei = "32.5.0.16"
 
 [libraries]
