@@ -6,7 +6,9 @@ on:
       - releases/**
       - dev/**
     paths:
+      - .github/workflows/**
       - gradle/scripts/**
+      - gradle/libs.versions.toml
       - src/**
       - build.gradle
       - dependencies.gradle
@@ -28,7 +30,7 @@ jobs:
       - name: Checkout Atlas API
         uses: actions/checkout@v4
         with:
-          repository: Gu-ZT/aleeve-atlas
+          repository: Anvil-Dev/aleeve-atlas
           ref: dev/1.21.1
           path: .temp/aleeve-atlas
 
